@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operating Systems Unit 1 Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 600px;
+            height: 400px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            backdrop-filter: blur(15px);
+        }
+
+        .card-front {
+            background: linear-gradient(145deg, rgba(255,255,255,0.95), rgba(255,255,255,0.85));
+            color: #333;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .card-back {
+            background: linear-gradient(145deg, rgba(50,50,50,0.95), rgba(30,30,30,0.9));
+            color: white;
+            transform: rotateY(180deg);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .card-content {
+            max-width: 100%;
+            max-height: 100%;
+            overflow: hidden;  /* Changed from auto to hidden */
+            padding: 10px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Custom scrollbar for WebKit browsers (Chrome, Safari) */
+        .card-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .card-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .card-content::-webkit-scrollbar-thumb {
+            background-color: rgba(255,255,255,0.3);
+            border-radius: 3px;
+        }
+
+        .question {
+            font-size: 1.5rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            width: 100%;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .answer {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            text-align: left;
+            padding: 10px;
+            overflow-y: auto;
+            max-height: 300px; 
+            width: 100%;
+            box-sizing: border-box;
+            -ms-overflow-style: auto;  
+            scrollbar-width: thin;  
+        }
+        
+        /* Custom scrollbar for WebKit browsers */
+        .answer::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .answer::-webkit-scrollbar-thumb {
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 3px;
+        }
+        
+        .answer::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+            border-radius: 3px;
+        }
+
+        .answer ul, .answer ol {
+            margin: 0.5em 0;
+            padding-left: 1.5em;
+        }
+
+        .answer h3 {
+            color: #4a90e2;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .answer ul {
+            text-align: left;
+            margin: 15px 0;
+            padding-left: 20px;
+        }
+
+        .answer li {
+            margin-bottom: 8px;
+        }
+
+        .stats {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 15px;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .progress-bar {
+            width: 600px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .flashcard {
+                width: 90vw;
+                max-width: 500px;
+                height: 350px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .question {
+                font-size: 1.3rem;
+            }
+
+            .answer {
+                font-size: 1rem;
+            }
+
+            .controls {
+                gap: 10px;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+
+            .progress-bar {
+                width: 90vw;
+                max-width: 500px;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+        }
+
+        .flip-hint {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .keyboard-hints {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Operating Systems Flashcards</h1>
+        <p>Unit 1 - Introduction & System Structures</p>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <span class="stat-value" id="currentCard">1</span>
+            <span>of</span>
+            <span id="totalCards">0</span>
+        </div>
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <div class="controls">
+        <button id="prevBtn" class="btn">❮ Previous</button>
+        <button id="flipBtn" class="btn">Flip Card</button>
+        <button id="nextBtn" class="btn">Next ❯</button>
+        <button id="shuffleBtn" class="btn">Shuffle</button>
+        <button id="resetBtn" class="btn">Reset</button>
+    </div>
+    
+    <div class="flashcard-container">
+        <div class="flashcard" id="flashcard">
+            <div class="card-face card-front">
+                <div class="card-content">
+                    <div class="question" id="question"></div>
+                </div>
+            </div>
+            <div class="card-face card-back">
+                <div class="card-content">
+                    <div class="answer" id="answer"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="keyboard-hints">
+        <strong>Keyboard Shortcuts:</strong> ← → Navigate • Spacebar/Enter Flip
+    </div>
+
+    <script type="module">
+        // const flashcards = [
+        //     {
+        //         question: "What is an Operating System?",
+        //         answer: "<h3>Definition:</h3>A program that acts as an intermediary between a user of a computer and the computer hardware.<br><br><h3>Goals:</h3><ul><li>Execute user programs and make solving user problems easier</li><li>Make the computer system convenient to use</li><li>Use the computer hardware in an efficient manner</li></ul>"
+        //     },
+        //     {
+        //         question: "What are the four components of a Computer System?",
+        //         answer: "<h3>Four Components:</h3><ul><li><strong>Hardware:</strong> Provides basic computing resources (CPU, memory, I/O devices)</li><li><strong>Operating System:</strong> Controls and coordinates use of hardware among various applications and users</li><li><strong>Application Programs:</strong> Define the ways system resources are used to solve user problems</li><li><strong>Users:</strong> People, machines, other computers</li></ul>"
+        //     },
+        //     {
+        //         question: "What is the difference between a Resource Allocator and Control Program in OS definition?",
+        //         answer: "<h3>Resource Allocator:</h3><ul><li>Manages all resources</li><li>Decides between conflicting requests for efficient and fair resource use</li></ul><br><h3>Control Program:</h3><ul><li>Controls execution of programs</li><li>Prevents errors and improper use of the computer</li></ul>"
+        //     },
+        //     {
+        //         question: "What is a Bootstrap Program?",
+        //         answer: "<h3>Bootstrap Program:</h3>A program loaded at power-up or reboot<br><br><h3>Characteristics:</h3><ul><li>Typically stored in ROM or EPROM (firmware)</li><li>Initializes all aspects of system</li><li>Loads operating system kernel and starts execution</li></ul>"
+        //     },
+        //     {
+        //         question: "What is an Interrupt and how does it work?",
+        //         answer: "<h3>Interrupt:</h3>A signal that temporarily stops CPU execution to handle an event<br><br><h3>Process:</h3><ul><li>Transfers control to interrupt service routine through interrupt vector</li><li>Interrupt architecture saves address of interrupted instruction</li><li>OS preserves CPU state by storing registers and program counter</li><li>Determines interrupt type through polling or vectored system</li></ul>"
+        //     },
+        //     {
+        //         question: "What is the difference between Trap and Exception?",
+        //         answer: "<h3>Trap/Exception:</h3>A software-generated interrupt<br><br><h3>Causes:</h3><ul><li><strong>Error:</strong> Division by zero, invalid memory access</li><li><strong>User Request:</strong> System call to request OS service</li></ul><br><h3>Key Point:</h3>Unlike hardware interrupts, traps/exceptions are generated by software execution"
+        //     },
+        //     {
+        //         question: "Explain the Storage Hierarchy from fastest to slowest.",
+        //         answer: "<h3>Storage Hierarchy (Speed & Cost):</h3><ul><li><strong>Registers:</strong> Fastest, most expensive</li><li><strong>Cache:</strong> Very fast, expensive</li><li><strong>Main Memory (RAM):</strong> Fast, moderate cost, volatile</li><li><strong>Solid-State Disks:</strong> Fast, non-volatile</li><li><strong>Hard Disks:</strong> Slower, cheaper, non-volatile</li><li><strong>Optical/Magnetic Tape:</strong> Slowest, cheapest</li></ul>"
+        //     },
+        //     {
+        //         question: "What is Caching and why is it important?",
+        //         answer: "<h3>Caching:</h3>Copying information from slower storage to faster storage temporarily<br><br><h3>Process:</h3><ul><li>Check faster storage (cache) first</li><li>If found, use directly (cache hit)</li><li>If not found, copy from slower storage to cache (cache miss)</li></ul><br><h3>Importance:</h3>Critical design principle performed at many levels to improve performance"
+        //     },
+        //     {
+        //         question: "What is Direct Memory Access (DMA)?",
+        //         answer: "<h3>DMA:</h3>Used for high-speed I/O devices able to transmit information at close to memory speeds<br><br><h3>How it works:</h3><ul><li>Device controller transfers blocks of data directly from buffer to main memory</li><li>No CPU intervention during transfer</li><li>Only one interrupt generated per block (not per byte)</li><li>Improves system performance significantly</li></ul>"
+        //     },
+        //     {
+        //         question: "Compare Symmetric vs Asymmetric Multiprocessing.",
+        //         answer: "<h3>Symmetric Multiprocessing (SMP):</h3><ul><li>Each processor performs all tasks</li><li>All processors are equal</li><li>More flexible and efficient</li></ul><br><h3>Asymmetric Multiprocessing:</h3><ul><li>Each processor is assigned a specific task</li><li>One master processor controls the system</li><li>Simpler but less efficient</li></ul>"
+        //     },
+        //     {
+        //         question: "What are the advantages of Multiprocessor Systems?",
+        //         answer: "<h3>Advantages:</h3><ul><li><strong>Increased Throughput:</strong> More work done in less time</li><li><strong>Economy of Scale:</strong> Cost less than equivalent multiple single-processor systems</li><li><strong>Increased Reliability:</strong> Graceful degradation or fault tolerance - if one processor fails, system continues</li></ul>"
+        //     },
+        //     {
+        //         question: "What is the difference between Multiprogramming and Multitasking?",
+        //         answer: "<h3>Multiprogramming (Batch):</h3><ul><li>Multiple jobs kept in memory</li><li>CPU switches between jobs when one waits (e.g., for I/O)</li><li>Goal: Keep CPU busy at all times</li></ul><br><h3>Multitasking (Time-sharing):</h3><ul><li>Logical extension of multiprogramming</li><li>CPU switches jobs frequently for interactive computing</li><li>Response time should be < 1 second</li></ul>"
+        //     },
+        //     {
+        //         question: "What is Dual-Mode Operation in OS?",
+        //         answer: "<h3>Dual-Mode Operation:</h3>Allows OS to protect itself and system components<br><br><h3>Two Modes:</h3><ul><li><strong>User Mode:</strong> Limited access to system resources</li><li><strong>Kernel Mode:</strong> Full access to all system resources</li></ul><br><h3>Implementation:</h3><ul><li>Mode bit provided by hardware</li><li>System call changes to kernel mode</li><li>Return resets to user mode</li></ul>"
+        //     },
+        //     {
+        //         question: "What is a Process and how does it differ from a Program?",
+        //         answer: "<h3>Process:</h3>A program in execution - an active entity<br><br><h3>Program:</h3>A passive entity (code stored on disk)<br><br><h3>Process Characteristics:</h3><ul><li>Needs resources: CPU, memory, I/O, files</li><li>Has program counter specifying next instruction</li><li>Single-threaded: one program counter</li><li>Multi-threaded: one program counter per thread</li></ul>"
+        //     },
+        //     {
+        //         question: "What are the main Process Management Activities?",
+        //         answer: "<h3>Process Management Activities:</h3><ul><li><strong>Creating and deleting</strong> user and system processes</li><li><strong>Suspending and resuming</strong> processes</li><li><strong>Process synchronization:</strong> Coordinate processes and avoid race conditions</li><li><strong>Process communication:</strong> Allow processes to exchange information</li><li><strong>Deadlock handling:</strong> Prevent and resolve deadlocks</li></ul>"
+        //     },
+        //     {
+        //         question: "What are the main Memory Management Activities?",
+        //         answer: "<h3>Memory Management Activities:</h3><ul><li><strong>Keeping track</strong> of which parts of memory are being used and by whom</li><li><strong>Deciding</strong> which processes and data to move into and out of memory</li><li><strong>Allocating and deallocating</strong> memory space as needed</li></ul><br><h3>Goal:</h3>Optimize CPU utilization and computer response to users"
+        //     },
+        //     {
+        //         question: "What are the main File-System Management Activities?",
+        //         answer: "<h3>File-System Management:</h3><ul><li><strong>Creating and deleting</strong> files and directories</li><li><strong>Primitives</strong> to manipulate files and directories</li><li><strong>Mapping</strong> files onto secondary storage</li><li><strong>Backup</strong> files onto stable (non-volatile) storage media</li></ul><br><h3>Features:</h3>Access control to determine who can access what"
+        //     },
+        //     {
+        //         question: "What are the main Mass-Storage Management Activities?",
+        //         answer: "<h3>Mass-Storage Management:</h3><ul><li><strong>Free-space management:</strong> Track available disk space</li><li><strong>Storage allocation:</strong> Decide where to store files</li><li><strong>Disk scheduling:</strong> Optimize disk access patterns</li></ul><br><h3>Importance:</h3>Entire speed of computer operation depends on disk subsystem and its algorithms"
+        //     },
+        //     {
+        //         question: "What is the difference between Protection and Security?",
+        //         answer: "<h3>Protection:</h3><ul><li>Mechanism for controlling access of processes/users to resources</li><li>Internal to the system</li><li>Policy-based access control</li></ul><br><h3>Security:</h3><ul><li>Defense against internal and external attacks</li><li>Includes: denial-of-service, worms, viruses, identity theft</li><li>Requires user authentication and access validation</li></ul>"
+        //     },
+        //     {
+        //         question: "What are the main types of System Calls?",
+        //         answer: "<h3>Types of System Calls:</h3><ul><li><strong>Process Control:</strong> create, terminate, load, execute processes</li><li><strong>File Management:</strong> create, delete, open, close, read, write files</li><li><strong>Device Management:</strong> request, release, read, write devices</li><li><strong>Information Maintenance:</strong> get/set time, system data, attributes</li><li><strong>Communications:</strong> create connections, send/receive messages</li><li><strong>Protection:</strong> get/set permissions, access control</li></ul>"
+        //     },
+        //     {
+        //         question: "What are the three methods of passing parameters to System Calls?",
+        //         answer: "<h3>Parameter Passing Methods:</h3><ul><li><strong>Registers:</strong> Pass parameters in CPU registers (simplest, but limited)</li><li><strong>Block/Table:</strong> Store parameters in memory block, pass block address in register (used by Linux/Solaris)</li><li><strong>Stack:</strong> Push parameters onto stack, OS pops them off</li></ul><br><h3>Note:</h3>Block and stack methods don't limit parameter number/length"
+        //     },
+        //     {
+        //         question: "What is the difference between API and System Calls?",
+        //         answer: "<h3>API (Application Programming Interface):</h3><ul><li>High-level interface for programmers</li><li>Examples: Win32, POSIX, Java API</li><li>Hides system call complexity</li></ul><br><h3>System Calls:</h3><ul><li>Direct interface to OS services</li><li>Low-level programming interface</li><li>Usually accessed through APIs</li></ul><br><h3>Relationship:</h3>APIs use system calls internally"
+        //     },
+        //     {
+        //         question: "Compare Simple Structure (MS-DOS) vs Layered Structure.",
+        //         answer: "<h3>Simple Structure (MS-DOS):</h3><ul><li>Not divided into modules</li><li>Interfaces and functionality not well separated</li><li>Fast execution</li><li>Hard to maintain and debug</li><li>If one part crashes, whole system may crash</li></ul><br><h3>Layered Structure:</h3><ul><li>Divided into layers, each built on lower layers</li><li>Each layer uses only lower-level functions</li><li>Better modularity and debugging</li><li>Can be slower due to layer overhead</li></ul>"
+        //     },
+        //     {
+        //         question: "What are the advantages and disadvantages of Microkernel?",
+        //         answer: "<h3>Advantages:</h3><ul><li>Easier to extend</li><li>Easier to port to new architectures</li><li>More reliable (less code in kernel mode)</li><li>More secure</li></ul><br><h3>Disadvantages:</h3><ul><li>Performance overhead of user-to-kernel space communication</li><li>More complex message passing</li></ul><br><h3>Example:</h3>Mach microkernel (basis for Mac OS X Darwin kernel)"
+        //     },
+        //     {
+        //         question: "What are Loadable Kernel Modules?",
+        //         answer: "<h3>Loadable Kernel Modules:</h3><ul><li>Object-oriented approach</li><li>Each core component is separate</li><li>Components communicate through known interfaces</li><li>Each module loadable as needed within kernel</li></ul><br><h3>Benefits:</h3><ul><li>Similar to layers but more flexible</li><li>Dynamic loading of functionality</li><li>Examples: Linux, Solaris</li></ul>"
+        //     },
+        //     {
+        //         question: "What characterizes Hybrid Operating Systems?",
+        //         answer: "<h3>Hybrid Systems:</h3>Combine multiple approaches for performance, security, and usability<br><br><h3>Examples:</h3><ul><li><strong>Linux/Solaris:</strong> Monolithic + modular loading</li><li><strong>Windows:</strong> Mostly monolithic + microkernel for different subsystems</li><li><strong>Mac OS X:</strong> Layered + Aqua UI + Mach microkernel + BSD Unix</li></ul>"
+        //     },
+        //     {
+        //         question: "What are the key features of Mobile Operating Systems (iOS/Android)?",
+        //         answer: "<h3>iOS:</h3><ul><li>Based on Mac OS X</li><li>Cocoa Touch API</li><li>ARM architecture</li><li>Doesn't run OS X apps natively</li></ul><br><h3>Android:</h3><ul><li>Based on modified Linux kernel</li><li>Dalvik virtual machine</li><li>Java-based app development</li><li>Open source (Open Handset Alliance)</li></ul><br><h3>Common Features:</h3>Power management, touch interfaces, app sandboxing"
+        //     },
+        //     {
+        //         question: "What are the different types of Cloud Computing?",
+        //         answer: "<h3>Deployment Models:</h3><ul><li><strong>Public Cloud:</strong> Available via Internet to anyone willing to pay</li><li><strong>Private Cloud:</strong> Run by company for its own use</li><li><strong>Hybrid Cloud:</strong> Combines public and private components</li></ul><br><h3>Service Models:</h3><ul><li><strong>SaaS:</strong> Software as a Service (applications)</li><li><strong>PaaS:</strong> Platform as a Service (software stack)</li><li><strong>IaaS:</strong> Infrastructure as a Service (servers/storage)</li></ul>"
+        //     },
+        //     {
+        //         question: "What are Real-Time Embedded Systems?",
+        //         answer: "<h3>Real-Time Embedded Systems:</h3><ul><li>Most prevalent form of computers</li><li>Special purpose, limited purpose OS</li><li>Well-defined fixed time constraints</li><li>Processing must be done within constraint</li><li>Correct operation only if constraints are met</li></ul><br><h3>Examples:</h3>Automotive systems, medical devices, industrial control systems"
+        //     },
+        //     {
+        //         question: "What are Clustered Systems?",
+        //         answer: "<h3>Clustered Systems:</h3>Multiple systems working together<br><br><h3>Types:</h3><ul><li><strong>Asymmetric:</strong> One machine in hot-standby mode</li><li><strong>Symmetric:</strong> Multiple nodes running applications, monitoring each other</li></ul><br><h3>Features:</h3><ul><li>Share storage via Storage Area Network (SAN)</li><li>Provide high-availability service</li><li>Used for High-Performance Computing (HPC)</li></ul>"
+        //     },
+        //     {
+        //         question: "What is Virtual Memory?",
+        //         answer: "<h3>Virtual Memory:</h3>Allows execution of processes not completely in memory<br><br><h3>Benefits:</h3><ul><li>Programs can be larger than physical memory</li><li>More processes can run concurrently</li><li>Less I/O needed to load programs</li><li>Logical separation of user view from physical memory</li></ul><br><h3>Implementation:</h3>Uses swapping and paging techniques"
+        //     },
+        //     {
+        //         question: "What is the difference between Emulation and Virtualization?",
+        //         answer: "<h3>Emulation:</h3><ul><li>Source CPU type different from target CPU</li><li>Software simulation of hardware</li><li>Generally slowest method</li><li>Example: PowerPC to Intel x86</li></ul><br><h3>Virtualization:</h3><ul><li>OS natively compiled for CPU</li><li>Guest OSes also natively compiled</li><li>VMM (Virtual Machine Manager) provides services</li><li>Much faster than emulation</li></ul>"
+        //     },
+        //     {
+        //         question: "What is the role of Device Drivers?",
+        //         answer: "<h3>Device Drivers:</h3>Software interface between OS and hardware devices<br><br><h3>Functions:</h3><ul><li>Provide uniform interface between controller and kernel</li><li>Translate OS commands to device-specific operations</li><li>Handle device interrupts and errors</li><li>Manage device-specific buffer operations</li></ul><br><h3>Benefit:</h3>Hide hardware peculiarities from the OS and users"
+        //     },
+        //     {
+        //         question: "What is System Generation (SYSGEN)?",
+        //         answer: "<h3>System Generation:</h3>Process of configuring OS for specific hardware<br><br><h3>SYSGEN Program:</h3><ul><li>Obtains information about specific hardware configuration</li><li>Builds system-specific compiled kernel</li><li>Creates system-tuned OS</li><li>Can generate more efficient code than general kernel</li></ul><br><h3>Why Needed:</h3>OSes designed for class of machines, must be configured for specific site"
+        //     },
+        //     {
+        //         question: "Explain the System Boot Process.",
+        //         answer: "<h3>System Boot Process:</h3><ul><li><strong>Power On:</strong> Execution starts at fixed memory location</li><li><strong>Firmware ROM:</strong> Holds initial boot code</li><li><strong>Bootstrap Loader:</strong> Small code in ROM/EEPROM finds and loads kernel</li><li><strong>Two-step Process:</strong> ROM loads boot block, which loads bootstrap loader</li><li><strong>GRUB:</strong> Common bootstrap loader allowing kernel selection</li></ul><br><h3>Result:</h3>Kernel loads and system starts running"
+        //     },
+        //     {
+        //         question: "What is Swapping in Memory Management?",
+        //         answer: "<h3>Swapping:</h3>Moving processes in and out of memory to secondary storage<br><br><h3>When Used:</h3><ul><li>When processes don't fit in memory</li><li>To free memory for other processes</li><li>Part of virtual memory system</li></ul><br><h3>Process:</h3><ul><li>Swap out: Move process from memory to disk</li><li>Swap in: Move process from disk to memory</li><li>Usually involves entire process</li></ul>"
+        //     },
+        //     {
+        //         question: "What are the different Operating System User Interfaces?",
+        //         answer: "<h3>User Interfaces:</h3><ul><li><strong>CLI (Command Line):</strong> Text-based commands, shells (bash, csh)</li><li><strong>GUI (Graphical):</strong> Desktop metaphor, mouse/keyboard, icons</li><li><strong>Batch Interface:</strong> Commands in files, no direct user interaction</li><li><strong>Touchscreen:</strong> Gesture-based, virtual keyboard, voice commands</li></ul><br><h3>Modern Systems:</h3>Often include multiple interface types"
+        //     },
+        //     {
+        //         question: "What is the purpose of Timer in Operating Systems?",
+        //         answer: "<h3>Timer Purpose:</h3>Prevent infinite loops and process resource hogging<br><br><h3>How it works:</h3><ul><li>Timer set to interrupt computer after time period</li><li>Counter decremented by physical clock</li><li>When counter reaches zero, generates interrupt</li><li>OS sets counter (privileged instruction)</li></ul><br><h3>Usage:</h3>Set before scheduling process to regain control or terminate programs exceeding time"
+        //     },
+        //     {
+        //         question: "What are System Programs and their categories?",
+        //         answer: "<h3>System Programs:</h3>Provide convenient environment for program development and execution<br><br><h3>Categories:</h3><ul><li><strong>File Management:</strong> Create, delete, copy, rename files</li><li><strong>Status Information:</strong> Date, time, memory, disk space</li><li><strong>File Modification:</strong> Text editors, search utilities</li><li><strong>Programming Support:</strong> Compilers, debuggers, interpreters</li><li><strong>Program Loading:</strong> Loaders, linkers</li><li><strong>Communications:</strong> Message passing, file transfer</li><li><strong>Background Services:</strong> Daemons, system services</li></ul>"
+        //     },
+        //     {
+        //         question: "What is the difference between Policy and Mechanism in OS Design?",
+        //         answer: "<h3>Policy vs Mechanism:</h3><br><h3>Policy:</h3><ul><li><strong>What</strong> will be done?</li><li>Decides the rules and strategies</li><li>Example: Priority scheduling algorithm</li></ul><br><h3>Mechanism:</h3><ul><li><strong>How</strong> to do it</li><li>Implements the policy</li><li>Example: Timer implementation for time slicing</li></ul><br><h3>Key Point:</h3>Mechanisms determine how to do something, policies decide what will be done. This separation provides flexibility."
+        //     }
+        // ];
+
+        // // DOM Elements
+        
+        import { flashcards } from './flashcard.js';
+        
+        const flashcard = document.getElementById('flashcard');
+        const questionEl = document.getElementById('question');
+        const answerEl = document.getElementById('answer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const flipBtn = document.getElementById('flipBtn');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const currentCardEl = document.getElementById('currentCard');
+        const totalCardsEl = document.getElementById('totalCards');
+        const progressFill = document.getElementById('progress');
+
+        let currentCardIndex = 0;
+        let isShuffled = false;
+        let shuffledIndices = [];
+
+        // Initialize the app
+        function init() {
+            totalCardsEl.textContent = flashcards.length;
+            updateCard();
+            updateProgress();
+            
+            // Add event listeners
+            flipBtn.addEventListener('click', flipCard);
+            prevBtn.addEventListener('click', showPreviousCard);
+            nextBtn.addEventListener('click', showNextCard);
+            shuffleBtn.addEventListener('click', toggleShuffle);
+            resetBtn.addEventListener('click', resetDeck);
+            
+            // Add click and touch events to the flashcard
+            const flashcardElement = document.querySelector('.flashcard');
+            
+            // Function to handle card flip with check
+            function handleCardFlip(e) {
+                // Only flip if we're on the front of the card
+                if (!flashcardElement.classList.contains('flipped')) {
+                    flipCard();
+                }
+            }
+            
+            // Add click event
+            flashcardElement.addEventListener('click', handleCardFlip);
+            
+            // Add touch event for mobile devices
+            flashcardElement.addEventListener('touchend', function(e) {
+                // Only flip if we're on the front of the card
+                if (!flashcardElement.classList.contains('flipped')) {
+                    e.preventDefault();
+                    flipCard();
+                }
+            }, { passive: false });
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', handleKeyDown);
+        }
+
+        // Update the card display
+        function updateCard() {
+            const card = getCurrentCard();
+            questionEl.innerHTML = card.question;
+            answerEl.innerHTML = card.answer;
+            currentCardEl.textContent = currentCardIndex + 1;
+            
+            // Reset card to front when changing cards
+            if (flashcard.classList.contains('flipped')) {
+                flashcard.classList.remove('flipped');
+            }
+            
+            // Reset scroll position of answer div
+            const answerContent = document.querySelector('.answer');
+            if (answerContent) {
+                answerContent.scrollTop = 0;
+            }
+            
+            // Check if content overflows and add appropriate class
+            const checkOverflow = () => {
+                const content = document.querySelector('.card-content');
+                if (content.scrollHeight > content.clientHeight) {
+                    content.classList.add('overflowing');
+                } else {
+                    content.classList.remove('overflowing');
+                }
+            };
+            
+            // Check after a small delay to ensure content is rendered
+            setTimeout(checkOverflow, 50);
+        }
+
+        // Get the current card based on shuffle state
+        function getCurrentCard() {
+            const index = isShuffled ? shuffledIndices[currentCardIndex] : currentCardIndex;
+            return flashcards[index];
+        }
+
+        // Flip the current card
+        function flipCard() {
+            flashcard.classList.toggle('flipped');
+        }
+
+        // Show the next card
+        function showNextCard() {
+            if (currentCardIndex < flashcards.length - 1) {
+                currentCardIndex++;
+                updateCard();
+                updateProgress();
+            }
+        }
+
+        // Show the previous card
+        function showPreviousCard() {
+            if (currentCardIndex > 0) {
+                currentCardIndex--;
+                updateCard();
+                updateProgress();
+            }
+        }
+
+        // Toggle shuffle mode
+        function toggleShuffle() {
+            isShuffled = !isShuffled;
+            
+            if (isShuffled) {
+                // Create and shuffle indices
+                shuffledIndices = Array.from({length: flashcards.length}, (_, i) => i);
+                shuffleArray(shuffledIndices);
+                shuffleBtn.textContent = 'Unshuffle';
+            } else {
+                shuffleBtn.textContent = 'Shuffle';
+            }
+            
+            currentCardIndex = 0;
+            updateCard();
+            updateProgress();
+        }
+
+        // Reset the deck to its initial state
+        function resetDeck() {
+            currentCardIndex = 0;
+            isShuffled = false;
+            shuffleBtn.textContent = 'Shuffle';
+            updateCard();
+            updateProgress();
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = ((currentCardIndex + 1) / flashcards.length) * 100;
+            progressFill.style.width = `${progress}%`;
+        }
+
+        // Handle keyboard navigation
+        function handleKeyDown(e) {
+            switch(e.key) {
+                case 'ArrowLeft':
+                    showPreviousCard();
+                    break;
+                case 'ArrowRight':
+                    showNextCard();
+                    break;
+                case ' ':
+                case 'Enter':
+                    e.preventDefault();
+                    flipCard();
+                    break;
+            }
+        }
+
+        // Fisher-Yates shuffle algorithm
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Initialize the application when the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
